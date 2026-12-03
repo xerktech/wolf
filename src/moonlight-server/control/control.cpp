@@ -229,8 +229,10 @@ void run_control(int port,
                 auto ev = IDRRequestEvent{.session_id = client_session->session_id};
                 event_bus->fire_event(immer::box<IDRRequestEvent>{ev});
               }
-            } catch (std::runtime_error &e) {
-              logs::log(logs::warning, "[ENET] Unable to decrypt incoming packet: {}", e.what());
+            } catch (const std::exception &e) {
+              // Anything decrypting or handling one client's packet throws (not only decryption errors) must not
+              // escape the control loop: that would end the control stream, or Wolf, for every client
+              logs::log(logs::warning, "[ENET] Unable to handle incoming packet: {}", e.what());
             }
           } else {
             logs::log(logs::warning,
